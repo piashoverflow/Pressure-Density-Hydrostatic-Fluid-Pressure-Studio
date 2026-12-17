@@ -55,11 +55,16 @@ function getVesselHalfWidths(
   return { left: maxHalfW, right: maxHalfW };
 }
 
-export function computeCrushMetrics(gaugePa: number) {
-  const volRatio = P_ATM_PA / (P_ATM_PA + Math.max(0, gaugePa));
-  const crushFactor = Math.min(1, Math.pow(Math.max(0, 1 - volRatio), 0.85) * 1.48);
+export function computeCrushMetrics(gaugePa: number, maxTankPa?: number) {
+  const safeGauge = Math.max(0, gaugePa);
+  const volRatio = P_ATM_PA / (P_ATM_PA + safeGauge);
+  // Calibrate gradual crushing against the active liquid's full-tank pressure
+  // so dense liquids (e.g., Mercury) deform smoothly across the full depth 0..H
+  const refPa = maxTankPa ? Math.max(P_ATM_PA * 1.4, maxTankPa) : P_ATM_PA * 2.5;
+  const normalizedPressure = Math.min(1, safeGauge / Math.max(1, refPa));
+  const crushFactor = Math.min(1, Math.pow(normalizedPressure, 1.45));
   const status: 'intact' | 'buckling' | 'crushed' =
-    crushFactor < 0.22 ? 'intact' : crushFactor < 0.6 ? 'buckling' : 'crushed';
+    crushFactor < 0.22 ? 'intact' : crushFactor < 0.62 ? 'buckling' : 'crushed';
   return { volRatio, crushFactor, status };
 }
 
@@ -752,11 +757,12 @@ export const Module3Canvas: React.FC<Module3CanvasProps> = ({
       const objX = objBounds.left + innerPad + s.probeXNorm * availW;
 
       const gaugePa = clampedDepth * fluid.densityKgM3 * GRAVITY;
+      const maxTankPa = s.tankHeightM * fluid.densityKgM3 * GRAVITY;
       const displayPa = s.includeAtmosphere ? gaugePa + P_ATM_PA : gaugePa;
-      const { volRatio, crushFactor, status } = computeCrushMetrics(gaugePa);
+      const { volRatio, crushFactor, status } = computeCrushMetrics(gaugePa, maxTankPa);
 
-      // Smoothly animate deformation
-      smoothCrushRef.current += (crushFactor - smoothCrushRef.current) * 0.16;
+      // Smoothly and gradually animate deformation
+      smoothCrushRef.current += (crushFactor - smoothCrushRef.current) * 0.08;
       const animCrush = smoothCrushRef.current;
 
       // Spawn subtle stress bubbles when crushing intensifies

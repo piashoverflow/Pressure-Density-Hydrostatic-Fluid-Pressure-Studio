@@ -279,7 +279,8 @@ export const RightTelemetry: React.FC<RightTelemetryProps> = ({
     const activeKpa = activePa / 1000;
     const probeJetSpeed = Math.sqrt(2 * GRAVITY * h);
 
-    const { volRatio, crushFactor, status } = computeCrushMetrics(gaugePa);
+    const maxTankPa = m3.tankHeightM * fluid.densityKgM3 * GRAVITY;
+    const { volRatio, crushFactor, status } = computeCrushMetrics(gaugePa, maxTankPa);
     const volPct = Math.round(volRatio * 100);
     const crushPct = Math.round(crushFactor * 100);
 
