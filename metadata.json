@@ -1,0 +1,8 @@
+{
+  "name": "Pressure, Density & Hydrostatic Fluid Pressure Studio",
+  "description": "Interactive high-contrast scientific simulation studio exploring solid pressure (P = F/A), material density (ρ = m/V) and buoyancy, and hydrostatic fluid pressure (P = hρg) with 60 FPS HTML5 Canvas laboratories in Bengali and English.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
